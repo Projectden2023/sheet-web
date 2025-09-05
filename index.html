@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PROJECT DEN TIME TRACKER</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --card: #121a33;
+        --soft: #1b2547;
+        --text: #e6ecff;
+        --muted: #a9b4d6;
+        --accent: #5b8cff;
+        --accent-2: #7bf1d7;
+        --danger: #ff6b6b;
+        --radius: 16px;
+        --shadow: 0 10px 30px rgba(0,0,0,.35);
+      }
+      body.light {
+        --bg: #f9faff;
+        --card: #ffffff;
+        --soft: #f0f2f8;
+        --text: #1a1a1a;
+        --muted: #555;
+        --accent: #3d66ff;
+        --accent-2: #28c9a8;
+        --danger: #e63946;
+        background: #f1f3f9;
+        color: var(--text);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        background: radial-gradient(1200px 800px at 10% 10%, #0f1735, #090d1b), var(--bg);
+        color: var(--text);
+        transition: background .3s, color .3s;
+      }
+      .wrap { max-width: 1100px; margin: 40px auto; padding: 16px; }
+      .title { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; justify-content: space-between; }
+      .title .logo {
+        width: 60px; height: 60px; border-radius: 14px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: grid; place-items: center;
+        box-shadow: var(--shadow);
+        font-weight: 800; color: #081320;
+        font-size: 2rem;
+      }
+      .title h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+      .card {
+        background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .grid { display: grid; gap: 14px; }
+      @media (min-width: 820px) {
+        .grid { grid-template-columns: 1.2fr 1fr auto auto; align-items: end; }
+      }
+      label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+      select, input[type="date"] {
+        width: 100%; padding: 10px 12px; border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.15); background: var(--soft);
+        color: var(--text); outline: none;
+      }
+      button {
+        padding: 12px 16px; border-radius: 12px; border: 0;
+        background: linear-gradient(135deg, var(--accent), #3d66ff);
+        color: white; font-weight: 700; cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      button:hover { filter: brightness(1.08); }
+      .total { margin-top: 14px; display: inline-flex; gap: 10px; padding: 10px 14px; border-radius: 999px;
+        background: linear-gradient(135deg, rgba(91,140,255,.2), rgba(123,241,215,.18));
+        border: 1px solid rgba(91,140,255,.35);
+      }
+      .total .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--accent-2); }
+      .status { margin-left: 10px; color: var(--muted); font-size: .9rem; }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.08);
+      }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); font-size: .9rem; }
+      thead { background: rgba(255,255,255,.05); }
+      tbody tr:hover { background: rgba(255,255,255,.03); }
+      .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,255,255,.18);
+        border-radius: 12px; margin-top: 16px; }
+      .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .82rem;
+        background: rgba(91,140,255,.18); border: 1px solid rgba(91,140,255,.35); }
+      .footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
+      .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+      .theme-switch input { display:none; }
+      .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #ccc; transition: .4s; border-radius: 26px; }
+      .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+        background-color: white; transition: .4s; border-radius: 50%; }
+      input:checked + .slider { background-color: var(--accent); }
+      input:checked + .slider:before { transform: translateX(24px); }
+      .copyright { position: fixed; bottom: 10px; left: 15px; font-size: 0.85rem; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="title">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="logo">PD</div>
+          <h1>PROJECT DEN | DATE TIME TRACKER</h1>
+        </div>
+        <label class="theme-switch"><input type="checkbox" id="themeToggle"><span class="slider"></span></label>
+      </div>
+
+      <div class="card">
+        <div class="grid">
+          <div><label for="nameSel">Name</label><select id="nameSel"></select></div>
+          <div><label for="startDate">Start Date</label><input id="startDate" type="date" /></div>
+          <div><label for="endDate">End Date</label><input id="endDate" type="date" /></div>
+          <div><button id="btnSearch">Search</button></div>
+        </div>
+
+        <div class="total" id="totalWrap" style="display:none">
+          <span class="dot"></span>
+          <div><strong>Total:</strong> <span id="totalTime">00:00:00</span></div>
+          <span class="status" id="rowCount"></span>
+        </div>
+
+        <div id="tableWrap"></div>
+
+        <div class="footer">
+          Tip: Date filter uses <span class="pill">DATE START OF SHIFT</span> and <span class="pill">END DATE OF SHIFT</span> (inclusive).
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const nameSel = document.getElementById('nameSel');
+      const startDate = document.getElementById('startDate');
+      const endDate = document.getElementById('endDate');
+      const btnSearch = document.getElementById('btnSearch');
+      const tableWrap = document.getElementById('tableWrap');
+      const totalWrap = document.getElementById('totalWrap');
+      const totalTime = document.getElementById('totalTime');
+      const rowCount = document.getElementById('rowCount');
+      const themeToggle = document.getElementById('themeToggle');
+
+      themeToggle.addEventListener('change', () => {
+        document.body.classList.toggle('light', themeToggle.checked);
+      });
+
+      function setLoading(on) {
+        btnSearch.disabled = on;
+        btnSearch.textContent = on ? 'Searching…' : 'Search';
+      }
+
+      function renderTable(rows) {
+        if (!rows || rows.length === 0) {
+          tableWrap.innerHTML = '<div class="empty">No records found.</div>';
+          return;
+        }
+        const header = [
+          'Name', 'PC #', 'Campaign',
+          'Time In', 'Time Out',
+          'Total Breaks', 'Paid Breaks', 'OT', 'Total Time'
+        ];
+        let html = '<table><thead><tr>';
+        header.forEach(h => html += `<th>${h}</th>`);
+        html += '</tr></thead><tbody>';
+        rows.forEach(r => {
+          html += `<tr>
+            <td>${escapeHtml(r[0])}</td>
+            <td>${escapeHtml(r[1])}</td>
+            <td>${escapeHtml(r[2])}</td>
+            <td>${escapeHtml(r[3])}</td>
+            <td>${escapeHtml(r[4])}</td>
+            <td>${escapeHtml(r[5])}</td>
+            <td>${escapeHtml(r[6])}</td>
+            <td>${escapeHtml(r[7])}</td>
+            <td>${escapeHtml(r[8])}</td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        tableWrap.innerHTML = html;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      function loadNames() {
+        google.script.run.withSuccessHandler(names => {
+          const opts = [
+            '<option value="">— Select name —</option>',
+            '<option value="__ALL__">All</option>'
+          ].concat(names.map(n => `<option>${escapeHtml(n)}</option>`));
+          nameSel.innerHTML = opts.join('');
+        }).getNames();
+      }
+
+      function doSearch() {
+        const name = nameSel.value.trim();
+        const s = startDate.value;
+        const e = endDate.value;
+        if (!name) return alert('Please select a name (or All).');
+        if (!s || !e) return alert('Please choose both Start Date and End Date.');
+        if (s > e) return alert('Start Date must be on or before End Date.');
+        setLoading(true);
+        google.script.run.withSuccessHandler(res => {
+          setLoading(false);
+          renderTable(res.rows);
+          totalWrap.style.display = res.rows.length ? '' : 'none';
+          totalTime.textContent = res.totalFormatted;
+          rowCount.textContent = res.rows.length + ' record(s)';
+        }).searchLogs(name, s, e);
+      }
+
+      btnSearch.addEventListener('click', doSearch);
+      loadNames();
+    </script>
+    <div class="copyright">© Engr. Samante. All rights reserved.</div>
+  </body>
+</html>
